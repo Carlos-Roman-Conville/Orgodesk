@@ -3,6 +3,59 @@
 Where the work stands, for the next agent. Issues are in [ISSUES.md](ISSUES.md), decisions in [DESIGN.md](DESIGN.md)
 section 7, release state in [TESTING.md](TESTING.md).
 
+## 2026-12-06: Wave 1 makeover (branch `wave1-makeover`, not merged: Rex's yes)
+
+The suite's look and Bit, per `orgo-suite/release/ROLLOUT-PLAN.md` "Wave 1". ISSUES FC-73 (the makeover), FC-74, FC-75.
+
+| What | Where |
+|---|---|
+| Kit look (`OrgoSkin.Use`) on settings, Orgo properties, rule edit, snapshots, licence, name prompt; settings in `OrgoFrame`s with a heading and the kit's **Appearance...** | `src/Orgodesk.App/UI/*Form.cs`, `PopupEditor.cs` (`Prompt`) |
+| The Orgos' own look stays Orgodesk's: the old "Appearance" tab is now **"Orgo look"** in Settings (the kit's window has no Orgo settings). The theme never repaints an Orgo: the renderer reads no theme, the swatches ignore the skin | `SettingsForm.cs`, `ColorPicker.cs` (`Swatch`) |
+| Bit (`CompanionPanel`) right of the tabs; OrgoAI's agent from `TrayContext.ShowSettings`; a proposed change opens Orgodesk's own sentences in the kit's Preview and is made through Orgodesk's own `CommandHost` after the yes | `SettingsForm.OpenBitChangeAsync`, `Program.NewTool`, `TrayContext.cs`, `Orgodesk.App.csproj` (OrgoAI.Companion reference, as Orgodupe) |
+| Tests | `tests/Orgodesk.Commands.Tests/BitTests.cs` (6), `ReskinTests.cs` (7), `NothingCutOffTests.cs` (30), `Windows.cs`, `SkinSource.cs` |
+| Screenshots (VM, 1920x1080, build be1ac94): the settings window over a desktop with three Orgos (two with their own colours), Arcade, Clean, Brutalist, light and dark, 150% and 100% | `screens/wave1/` |
+
+- **Tests (my runs):** `dotnet test Orgodesk.sln`: Core 312, Commands 120, all pass at be1ac94 (twice).
+- **Found on screen and fixed (73ecf0d):** dark themes left the tab pages light under light text; swatch text was cut at 100%.
+- **Found by `NothingCutOffTests` and fixed (be1ac94):** "Apply rules now" too narrow, the portal note past the bottom of
+  Orgo properties, the "Colors apply to" box 1 px outside its row. The theme tests share the kit's static
+  `OrgoSkin.Source`, so they run in one xUnit collection (they raced when run in parallel).
+- **Kit gaps (libs/ not touched):** no themed `TabControl` (headers stay light in dark themes, FC-75; Orgofolder and Orgograb
+  met it too); `OrgoSkin` paints every `Button`, with no way to leave one alone (Orgodesk's colour swatches subclass `Button`
+  to keep their own colour); the kit's 10.5 pt body font cuts fixed-size text (the swatches).
+- **FC-64 rechecked (FC-66 row):** not reproduced on two fresh VMs (first `status` 7.1 s and 2.7 s, then 0.3 to 0.6 s).
+  Nothing to fix in code; it waits on Rex's signing decision.
+- **FC-44 soak:** no climb in 4.3 h on the Wave 1 build (8 h not reached); see "FC-44 soak, Wave 1" below.
+- **Not done:** Narrator by ear (Rex, kit UI.md 6.2); an Axe scan of the settings window; Bit with a real OrgoAI agent
+  (tested with a fake agent and the real preview store only); FC-74 (rules changed from outside while Settings is open).
+- **Another session's uncommitted work is on main's working tree, not on this branch:** `DesktopSurface.cs`,
+  `LayoutReconciler.cs`, `MonitorReturnTests.cs` (comments say FC-72: a 1 s debounce of display changes and a centre-point
+  check for going home). There is no FC-72 row; this branch did not take it and did not use that number.
+- **VM scripts** for the soak and the screenshots (scratchpad, may be cleared): the guest steps open Settings from the
+  desktop's own right-click menu by `MN_GETHMENU` and `GetMenuItemRect` (UI Automation does not see the native items; keys
+  were unreliable). A Run-box start of a guest script opens a visible terminal: minimise it before clicking the desktop.
+
+### Rex: the HDMI unplug test (FC-67, FC-71)
+
+The fixes are in the 1.1.0 already installed on Rex's PC (6211be3). Never seen on screen; only Rex's two monitors can show it.
+
+1. Back up the data first, in PowerShell:
+   `Copy-Item "$env:APPDATA\orgodesk" "E:\AI Programs\_backups\orgodesk-data-$(Get-Date -Format yyyy-MM-dd)-before-hdmi" -Recurse`
+2. With Orgodesk running and both monitors on, take a screenshot of each monitor (Win+PrtScn) so the places can be compared.
+3. Pull the HDMI cable of the left (1920x1080, 100%) monitor. Wait 10 seconds. Expected: its Orgos come onto the main monitor.
+4. Plug it back in. Wait 10 seconds. **Expected: every Orgo and loose icon from the left monitor is back where it was, the
+   same size as in the screenshot, not zoomed in.**
+5. Same again with both cables (FC-71): pull both, wait 10 seconds, plug both back, wait 10 seconds. Same expectation.
+6. If anything is wrong, move nothing; send the screenshots plus `%APPDATA%\orgodesk\layout.json` and `error.log`.
+
+### FC-44 soak, Wave 1
+
+The Wave 1 build (be1ac94) ran 4.3 hours as the real app in a VM: private memory 74.7 to 78.9 MB (flat after the
+first hour except one 3 MB step), working set 174.0 to 178.9 MB, handles 680 to 700, GDI and USER flat. No steady
+climb (the 2026-11-12 soak climbed 2.1 MB an hour). Not 8 hours: someone outside this session powered the VM off at
+16:58. The host leak probe (`dotnet run --project tests/Orgodesk.LeakProbe -c Release`) was flat, exit 0. Details,
+limits and the curve: ISSUES FC-44 and `tests/soak/fc44-wave1-2026-12-06/curve.png`.
+
 ## Unfinished (end of the 2026-11-24 session)
 
 - **Release blockers outside this repo:** the suite bundle's Gumroad product id (`OrgoSuite.BundleProductId` in crc-appshell); until it is set a Release build and the Release installer stop at CS0020 (intended). A code-signing certificate (Rex): the first run of the unsigned exe costs 2.5 to 5.6 s before `Main` (FC-66; 4 of 5 cold starts within 5 s, the 5-of-5 target was not met).
