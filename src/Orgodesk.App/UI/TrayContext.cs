@@ -204,7 +204,10 @@ public sealed class TrayContext : ApplicationContext
             _settingsForm.Activate();
             return;
         }
-        _settingsForm = new SettingsForm(_model, _store, _surface);
+        // Bit: OrgoAI's agent when OrgoAI is installed (null: Bit says the kit's sentence), and Orgodesk's own command host,
+        // ungated because it is the window, where a change Bit proposes is stored and made after the person's yes.
+        _settingsForm = new SettingsForm(_model, _store, _surface, OrgoAI.Companion.OrgoAICompanionAgent.Find(),
+            new Orgo.Commands.CommandHost(Program.NewTool(_store.RootDir, Program.CommandsName)));
         _settingsForm.FormClosed += (_, _) => _settingsForm = null;
         _settingsForm.Show();
     }

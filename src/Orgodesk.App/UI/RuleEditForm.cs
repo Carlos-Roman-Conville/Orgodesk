@@ -14,7 +14,7 @@ public sealed class RuleEditForm : Form
     private readonly ComboBox _type = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 160 };
     private readonly ComboBox _target = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
     private readonly CheckBox _enabled = new() { Text = "&Enabled", AutoSize = true };
-    private readonly Label _help = new() { AutoSize = true, MaximumSize = new Size(320, 0), ForeColor = SystemColors.GrayText };
+    private readonly Label _help = new() { AutoSize = true, MaximumSize = new Size(320, 0) };
     private readonly Rule _original;
 
     public Rule Result { get; private set; }
@@ -57,6 +57,7 @@ public sealed class RuleEditForm : Form
         Row("Move &into Orgo", _target);
         Row("", _enabled);
         Row("", _help);
+        Crc.AppShell.WinForms.OrgoSkin.MarkMuted(_help);
 
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(8) };
         var cancel = new Button { Text = "Cancel", Width = 90, DialogResult = DialogResult.Cancel };
@@ -65,6 +66,7 @@ public sealed class RuleEditForm : Form
         buttons.Controls.AddRange(new Control[] { cancel, ok });
         ok.TabIndex = 0; cancel.TabIndex = 1;   // tab in the order they appear (the panel lays out right to left)
         AcceptButton = ok;
+        Crc.AppShell.WinForms.OrgoSkin.Use(this);   // the kit look (Wave 1)
         CancelButton = cancel;
         Controls.Add(t);
         Controls.Add(buttons);

@@ -67,10 +67,11 @@ public sealed class FencePropertiesForm : Form
         Row("", _autoRoll);
         var note = new Label
         {
-            AutoSize = true, MaximumSize = new Size(360, 0), ForeColor = SystemColors.GrayText,
+            AutoSize = true, MaximumSize = new Size(360, 0),
             Text = "A portal shows a folder's contents instead of desktop icons. Clearing it turns the Orgo back into a normal one.",
         };
         Row("", note);
+        Crc.AppShell.WinForms.OrgoSkin.MarkMuted(note);
 
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(8) };
         var cancel = new Button { Text = "Cancel", Width = 90, DialogResult = DialogResult.Cancel };
@@ -89,6 +90,7 @@ public sealed class FencePropertiesForm : Form
             _portal.Focus();
         };
         AcceptButton = ok;
+        Crc.AppShell.WinForms.OrgoSkin.Use(this);   // the kit look (Wave 1)
         CancelButton = cancel;
         Controls.Add(t);
         Controls.Add(buttons);

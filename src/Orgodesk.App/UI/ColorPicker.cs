@@ -6,7 +6,7 @@ namespace Orgodesk.App.UI;
 /// <summary>A color swatch button plus an alpha spinner, editing one "#AARRGGBB" value.</summary>
 public sealed class ColorPicker : FlowLayoutPanel
 {
-    private readonly Button _swatch = new() { Width = 84, Height = 24, Text = "", FlatStyle = FlatStyle.Flat };
+    private readonly Swatch _swatch = new() { Width = 84, Height = 24, Text = "", FlatStyle = FlatStyle.Flat };
     private readonly NumericUpDown _alpha = new() { Minimum = 0, Maximum = 255, Width = 56 };
     private Color _rgb = Color.Gray;
 
@@ -63,9 +63,29 @@ public sealed class ColorPicker : FlowLayoutPanel
     {
         // Windows draws a disabled button's text in GrayText whatever ForeColor says; on a dark swatch that was
         // unreadable (FC-53), so a disabled swatch uses the dialog background instead (GrayText on it is 4.5:1).
-        _swatch.BackColor = Enabled ? _rgb : SystemColors.Control;
         _swatch.Text = $"#{_rgb.R:X2}{_rgb.G:X2}{_rgb.B:X2}";   // the value in words, so the swatch is not colour alone
-        _swatch.ForeColor = Lum(_rgb) > 0.179 ? Color.Black : Color.White;   // 0.179 = where black and white give equal WCAG contrast
+        _swatch.Show(Enabled ? _rgb : SystemColors.Control, Lum(_rgb) > 0.179 ? Color.Black : Color.White);   // 0.179 = where black and white give equal WCAG contrast
         base.Refresh();
+    }
+
+    /// <summary>The colour the swatch shows (tests).</summary>
+    internal Color Shown => _swatch.BackColor;
+
+    /// <summary>
+    /// A button that shows the Orgo colour it edits. The kit's skin paints every button in the theme's colours (Wave 1);
+    /// this one ignores that, so an Orgo colour is always shown as itself in every theme, light or dark.
+    /// </summary>
+    private sealed class Swatch : Button
+    {
+        public override Color BackColor { get => base.BackColor; set { } }
+        public override Color ForeColor { get => base.ForeColor; set { } }
+
+        public void Show(Color back, Color fore)
+        {
+            base.BackColor = back;
+            base.ForeColor = fore;
+            FlatAppearance.MouseOverBackColor = back;
+            FlatAppearance.MouseDownBackColor = back;
+        }
     }
 }

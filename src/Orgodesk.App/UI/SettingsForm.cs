@@ -1,6 +1,10 @@
 using System.Drawing;
 using System.Drawing.Text;
+using System.Text.Json.Nodes;
 using System.Windows.Forms;
+using Crc.AppShell.Ui;
+using Crc.AppShell.WinForms;
+using Orgo.Commands;
 using Orgodesk.Core.Fences;
 using Orgodesk.Core.Persistence;
 using Orgodesk.Core.Rules;
@@ -8,7 +12,8 @@ using Orgodesk.Windows.Desktop;
 
 namespace Orgodesk.App.UI;
 
-/// <summary>Appearance, behavior and auto-sort rules. Non-modal; Apply pushes changes live.</summary>
+/// <summary>The Orgos' own look, behavior and auto-sort rules, with Bit beside them. Non-modal; Apply pushes changes live.
+/// The window takes the kit's theme (Wave 1); the Orgos on the desktop keep their own colours.</summary>
 public sealed class SettingsForm : Form
 {
     private readonly DesktopModel _model;
@@ -48,40 +53,167 @@ public sealed class SettingsForm : Form
     private readonly ListView _rules = new() { View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false, Dock = DockStyle.Fill, CheckBoxes = true };
     private List<Rule> _ruleList = new();
 
-    public SettingsForm(DesktopModel model, LayoutStore store, DesktopSurface surface)
+    /// <summary>Bit (crc-appshell CompanionPanel): questions go to OrgoAI; a change it proposes opens Orgodesk's own Preview.</summary>
+    internal readonly CompanionPanel Bit;
+    internal readonly Button AppearanceButton = new AccessibleButton { Text = "Appearance...", AutoSize = true };
+    internal readonly Label Status = new() { AutoSize = true, Text = "" };
+    internal readonly TabControl Tabs = new() { Dock = DockStyle.Fill, AccessibleName = "Settings" };
+    /// <summary>Shows the sentences of a change Bit proposed; true for the yes. Replaced by tests.</summary>
+    internal Func<string, IReadOnlyList<string>, bool> ShowPreview;
+    /// <summary>Shows layout.json as a command left it (the surface reads the desktop through the shell). Replaced by tests.</summary>
+    internal Action Reload;
+    // Orgodesk's own command host (no licence gate: this is the window), on the store OrgoAI's previews were saved in.
+    private readonly CommandHost? _commands;
+
+    /// <param name="agent">OrgoAI's companion agent, or null when OrgoAI is not installed (Bit then says the kit's sentence).</param>
+    /// <param name="commands">Orgodesk's command host on this data folder, whose store holds the changes Bit proposes; null:
+    /// they cannot be opened here.</param>
+    public SettingsForm(DesktopModel model, LayoutStore store, DesktopSurface surface, ICompanionAgent? agent = null, CommandHost? commands = null)
     {
         _model = model;
         _store = store;
         _surface = surface;
+        _commands = commands;
 
         Text = "Orgodesk settings";
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(640, 520);
-        MinimumSize = new Size(560, 460);
+        ClientSize = new Size(980, 600);
+        MinimumSize = new Size(820, 520);
         ShowInTaskbar = true;
         UiScale.Apply(this);   // scale the 96-dpi layout at 125-200% (FC-35)
-        Font = new Font("Segoe UI", 9f);
 
-        var tabs = new TabControl { Dock = DockStyle.Fill };
-        tabs.TabPages.Add(BuildAppearanceTab());
-        tabs.TabPages.Add(BuildBehaviorTab());
-        tabs.TabPages.Add(BuildRulesTab());
+        Reload = surface.ReloadFromCommands;
+        ShowPreview = (heading, sentences) =>
+        {
+            using var w = PreviewWindow.ForSentences("Orgodesk", heading, sentences);
+            return w.ShowDialog(this) == DialogResult.OK;
+        };
+        // The context is the open tab and a count only: no Orgo names, paths or file names leave the window (OrgoAI D-5).
+        Bit = new CompanionPanel(Program.CommandsName, agent, context: () => new Dictionary<string, string>
+        {
+            ["window"] = "settings",
+            ["tab"] = Tabs.SelectedTab?.Text ?? "",
+            ["orgos"] = _model.Layout.AllFences.Count().ToString(System.Globalization.CultureInfo.InvariantCulture),
+        });
+        // After the click returns, so the panel's button is not held while the Preview window is open (Orgodupe OD-16).
+        Bit.PreviewRequested += p => BeginInvoke(() => _ = OpenBitChangeAsync(p));
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 44, Padding = new Padding(8) };
-        var cancel = new Button { Text = "&Close", Width = 90 };
-        var apply = new Button { Text = "A&pply", Width = 90 };
-        var ok = new Button { Text = "OK", Width = 90 };
+        // "Orgo look" holds the Orgos' own look (colours, font, sizes). The kit's Appearance window changes this window's
+        // theme; it never repaints the Orgos on the desktop, which keep their own colours (Wave 1).
+        Tabs.TabPages.Add(BuildAppearanceTab());
+        Tabs.TabPages.Add(BuildBehaviorTab());
+        Tabs.TabPages.Add(BuildRulesTab());
+
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(8) };
+        var cancel = new AccessibleButton { Text = "&Close", AutoSize = true };
+        var apply = new AccessibleButton { Text = "A&pply", AutoSize = true };
+        var ok = new AccessibleButton { Text = "OK", AutoSize = true };
         cancel.Click += (_, _) => Close();
         apply.Click += (_, _) => Apply();
         ok.Click += (_, _) => { Apply(); Close(); };
-        buttons.Controls.AddRange(new Control[] { cancel, apply, ok });
+        // The kit's suite-wide Appearance window (crc-appshell CA-16); its changes show in the windows opened next.
+        AppearanceButton.Click += (_, _) => { using var a = new AppearanceWindow(); a.ShowDialog(this); };
+        buttons.Controls.AddRange(new Control[] { cancel, apply, ok, AppearanceButton });
         AcceptButton = ok;
         CancelButton = cancel;
-        ok.TabIndex = 0; apply.TabIndex = 1; cancel.TabIndex = 2;   // tab in the order they appear (the panel lays out right to left)
+        AppearanceButton.TabIndex = 0; ok.TabIndex = 1; apply.TabIndex = 2; cancel.TabIndex = 3;   // tab in the order they appear (the panel lays out right to left)
+        var statusRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(12, 0, 12, 0) };
+        statusRow.Controls.Add(Status);
 
-        Controls.Add(tabs);
+        var heading = new Label { Text = "Orgodesk settings", AutoSize = true };
+        var promise = new Label { AutoSize = true, Text = "Your Orgos keep their own colours. Changes show on the desktop when you press Apply or OK." };
+        var header = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(8, 8, 8, 0) };
+        header.Controls.AddRange(new Control[] { heading, promise });
+        OrgoSkin.MarkHeading(heading);
+        OrgoSkin.MarkMuted(promise);
+        OrgoSkin.MarkStatus(Status);
+
+        var tabsFrame = Framed(Tabs, "Settings", DockStyle.Fill);
+        var bitFrame = Framed(Bit, "Bit", DockStyle.Right, width: 320);
+        Controls.Add(tabsFrame);
+        Controls.Add(bitFrame);
+        Controls.Add(header);
+        Controls.Add(statusRow);
         Controls.Add(buttons);
+        header.TabIndex = 0; tabsFrame.TabIndex = 1; statusRow.TabIndex = 2; buttons.TabIndex = 3; bitFrame.TabIndex = 4;   // reading order; the Add order above is for docking
         Load += (_, _) => LoadValues();
+        OrgoSkin.Use(this);   // the kit look from the person's UI preferences, read when the window opens
+    }
+
+    /// <summary>
+    /// <paramref name="inner"/> inside an <see cref="OrgoFrame"/> named <paramref name="name"/>, in a plain panel that gives the
+    /// frame room round it so Arcade's stepped corners show (as Orgodupe's MainForm).
+    /// </summary>
+    private static Panel Framed(Control inner, string name, DockStyle dock, int width = 0)
+    {
+        var frame = new OrgoFrame { Dock = DockStyle.Fill, AccessibleName = name };
+        inner.Dock = DockStyle.Fill;
+        frame.Controls.Add(inner);
+        var outer = new Panel { Dock = dock, Padding = new Padding(8, 4, 8, 4) };
+        if (width > 0) outer.Width = width;
+        outer.Controls.Add(frame);
+        return outer;
+    }
+
+    /// <summary>
+    /// A change Bit proposed (OrgoAI D-12): loaded from Orgodesk's own preview store, never from what the model said, shown
+    /// as Orgodesk's own sentences in the kit's Preview window, and made through Orgodesk's command host (which keeps the
+    /// layout as a snapshot first and takes the shared lock) only after the person's yes. Every refusal or failure is a
+    /// sentence in the status line and Bit's speech.
+    /// </summary>
+    internal async Task OpenBitChangeAsync(CompanionPreview p)
+    {
+        void Say(string text) { Status.Text = text; Bit.Say(text); }
+        if (_commands is null) { Say("This window cannot open changes Bit suggests."); return; }
+        if (!string.Equals(p.Tool, Program.CommandsName, StringComparison.Ordinal)) { Say($"That change is for {p.Tool}, not Orgodesk. Open it there."); return; }
+        StoredPreview stored;
+        try
+        {
+            stored = _commands.Previews.Load(p.PreviewId, Program.CommandsName);
+            _commands.Previews.CheckUsable(stored);
+            if (stored.Kind != "other" || stored.Changes.Count == 0) throw new CommandException(Codes.BadArgs, "Bit can only suggest changes to your Orgos and desktop layout here.");
+        }
+        catch (CommandException e) { Say(e.Message); return; }
+
+        if (!ShowPreview("Bit suggests this change to your desktop", stored.Changes)) { Say("Nothing was changed."); return; }
+        // A change of the person's own still waiting to be saved goes to layout.json first, so the apply sees the desktop as
+        // it is now (and refuses, changing nothing, if that is no longer the change shown).
+        if (_surface.Shared.Holding) _surface.SaveNow();
+        var request = new JsonObject
+        {
+            ["protocol"] = CommandHost.Protocol, ["verb"] = "apply", ["previewId"] = stored.Id, ["client"] = "orgodesk window",
+        }.ToJsonString();
+        UseWaitCursor = true;
+        try
+        {
+            // An STA thread of its own: the tool may read the desktop through the shell (COM), as command mode does on its main thread.
+            var answer = await OnSta(() => JsonNode.Parse(_commands.Handle(request))!.AsObject());
+            if (answer["ok"]?.GetValue<bool>() != true) { Say("Nothing was changed: " + answer["error"]?["message"]); return; }
+            Reload();   // the app's own signal says so too; this shows it now
+            var undo = answer["result"]?["tool"]?["undo"]?.GetValue<string>();
+            var before = undo is null ? null : System.Text.RegularExpressions.Regex.Match(undo, "snapshot_restore, name=\"([^\"]+)\"") is { Success: true } m ? m.Groups[1].Value : null;
+            Say("Done: the change is on your desktop."
+                + (before is null ? "" : $" To undo it, restore \"{before}\" in Layout snapshots."));
+            Log.Info($"Bit's change {stored.Action} made (preview {stored.Id})");
+            // The change may have added a rule: take the rules as they are now, or Apply would write the old list over it.
+            _ruleList = _model.Layout.Rules.Select(r => r.Clone()).ToList();
+            RefreshFenceList();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            Log.Error("Bit's change failed", e);
+            Say("Nothing was changed: " + e.Message);
+        }
+        finally { UseWaitCursor = false; }
+    }
+
+    private static Task<T> OnSta<T>(Func<T> work)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var t = new Thread(() => { try { done.SetResult(work()); } catch (Exception e) { done.SetException(e); } }) { IsBackground = true };
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        return done.Task;
     }
 
     private static TableLayoutPanel Grid()
@@ -104,7 +236,7 @@ public sealed class SettingsForm : Form
 
     private TabPage BuildAppearanceTab()
     {
-        var page = new TabPage("Appearance") { AutoScroll = true };
+        var page = new TabPage("Orgo look") { AutoScroll = true };   // the Orgos' own look; the window's theme is the kit's Appearance...
         var t = Grid();
         var targetRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
         targetRow.Controls.AddRange(new Control[] { _colorTarget, _resetColors });

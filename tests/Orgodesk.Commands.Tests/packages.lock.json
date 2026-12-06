@@ -111,10 +111,21 @@
       "orgo.filecore": {
         "type": "Project"
       },
+      "orgoai.companion": {
+        "type": "Project",
+        "dependencies": {
+          "Crc.AppShell": "[1.0.0, )",
+          "OrgoAI.Companion.Client": "[1.0.0, )"
+        }
+      },
+      "orgoai.companion.client": {
+        "type": "Project"
+      },
       "Orgodesk": {
         "type": "Project",
         "dependencies": {
           "Crc.AppShell.WinForms": "[1.0.0, )",
+          "OrgoAI.Companion": "[0.1.0, )",
           "Orgodesk.Commands": "[1.0.0, )",
           "Orgodesk.Core": "[1.0.0, )",
           "Orgodesk.Windows": "[1.0.0, )"

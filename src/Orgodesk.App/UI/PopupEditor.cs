@@ -79,6 +79,7 @@ public static class Prompt
         var cancel = new Button { Text = "Cancel", Left = 273, Top = 72, Width = 75, DialogResult = DialogResult.Cancel };
         form.Controls.AddRange(new Control[] { lbl, box, ok, cancel });
         form.AcceptButton = ok;
+        Crc.AppShell.WinForms.OrgoSkin.Use(form);   // the kit look (Wave 1)
         form.CancelButton = cancel;
         box.SelectAll();
         var result = form.ShowDialog(owner ?? DialogOwner.Get());   // never Explorer's desktop (FC-38)

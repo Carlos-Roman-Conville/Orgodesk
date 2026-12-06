@@ -45,6 +45,7 @@ public sealed class SnapshotsForm : Form
         Controls.Add(_list);
         Controls.Add(side);
         Load += (_, _) => Reload();
+        Crc.AppShell.WinForms.OrgoSkin.Use(this);   // the kit look (Wave 1)
     }
 
     private void Reload()

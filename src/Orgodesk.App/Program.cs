@@ -58,19 +58,25 @@ internal static class Program
     {
         var answer = license.CheckAsync().GetAwaiter().GetResult();   // a due key check may wait up to 5 s
         Trace("licence checked: " + answer.AccessName);
+        var tool = NewTool(data, lockName);
+        Trace("tool ready; serving");
+        var code = Orgo.Commands.Stdio.Serve(tool, answer.Refuse, input, output,
+            new Orgo.Commands.AiConnection(answer.AccessName, answer.Why, answer.TrialDaysLeft));
+        Trace("answered, exit " + code);
+        return code;
+    }
+
+    /// <summary>Orgodesk's command tool on a data folder: command mode's, and the settings window's for Bit's changes.</summary>
+    internal static Orgodesk.Commands.DeskTool NewTool(string data, string lockName)
+    {
         var store = new LayoutStore(data);
-        var tool = new Orgodesk.Commands.DeskTool(new Orgodesk.Commands.SharedLayout(store, lockName), new Orgodesk.Commands.DeskSignals(data), Version())
+        return new Orgodesk.Commands.DeskTool(new Orgodesk.Commands.SharedLayout(store, lockName), new Orgodesk.Commands.DeskSignals(data), Version())
         {
             WorkArea = () => ScreenInfo.PrimaryWorkArea,
             Screen = () => ScreenInfo.VirtualScreen,
             Desktop = () => ReadDesktop(store),
             KnownFolder = Windows.Shell.KnownFolders.Path,
         };
-        Trace("tool ready; serving");
-        var code = Orgo.Commands.Stdio.Serve(tool, answer.Refuse, input, output,
-            new Orgo.Commands.AiConnection(answer.AccessName, answer.Why, answer.TrialDaysLeft));
-        Trace("answered, exit " + code);
-        return code;
     }
 
     /// <summary>What the desktop shows now, as the app reads it (items already placed in a group are kept); null when

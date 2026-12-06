@@ -20,6 +20,16 @@
       "orgo.filecore": {
         "type": "Project"
       },
+      "orgoai.companion": {
+        "type": "Project",
+        "dependencies": {
+          "Crc.AppShell": "[1.0.0, )",
+          "OrgoAI.Companion.Client": "[1.0.0, )"
+        }
+      },
+      "orgoai.companion.client": {
+        "type": "Project"
+      },
       "orgodesk.commands": {
         "type": "Project",
         "dependencies": {

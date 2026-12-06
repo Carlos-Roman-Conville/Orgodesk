@@ -16,8 +16,6 @@ public sealed class LicenseForm : Form
     private readonly Label _result = new() { AutoSize = false, Width = 440, Height = 40 };
 
     // In a high-contrast theme fixed reds and greens can be unreadable; use the theme's own text color there.
-    private static Color Bad => SystemInformation.HighContrast ? SystemColors.ControlText : Color.Firebrick;
-    private static Color Good => SystemInformation.HighContrast ? SystemColors.ControlText : Color.FromArgb(0, 100, 0);
 
     public LicenseStatus Status { get; private set; }
 
@@ -56,6 +54,7 @@ public sealed class LicenseForm : Form
         _key.AccessibleName = "License key";
         CancelButton = close;
         AcceptButton = _activate;
+        Crc.AppShell.WinForms.OrgoSkin.Use(this);   // the kit look (Wave 1); the words say whether a key worked, so no colour is set by hand
 
         Controls.Add(body);
         Controls.Add(buttons);
@@ -75,14 +74,12 @@ public sealed class LicenseForm : Form
             LicenseState.Expired => Status.Message + " Your Orgos and layout are saved; enter a key to bring them back.",
             _ => Status.Message,
         };
-        _status.ForeColor = Status.State == LicenseState.Expired ? Bad : SystemColors.ControlText;
     }
 
     private async Task ActivateAsync()
     {
         var key = _key.Text.Trim();
         _activate.Enabled = false;
-        _result.ForeColor = SystemColors.ControlText;
         _result.Text = "Checking...";
         // Count an activation only the first time this key is activated on this Windows account (FC-40):
         // a reinstall or a deleted data folder on the same PC must not use up another one.
@@ -95,7 +92,6 @@ public sealed class LicenseForm : Form
         try { _store.Save(_record); } catch (Exception ex) { Log.Error("Could not save license.json", ex); }
         Status = LicenseRules.Evaluate(_record, _cfg, now);
         _result.Text = res.Message;
-        _result.ForeColor = res.Outcome == VerifyOutcome.Valid ? Good : Bad;
         _activate.Enabled = true;
         (res.Outcome == VerifyOutcome.Valid ? (Control)_activate : _key).Focus();   // keep keyboard focus in the dialog
         Log.Info($"License activation: {res.Outcome}");
