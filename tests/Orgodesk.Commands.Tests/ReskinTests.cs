@@ -49,6 +49,13 @@ public sealed class ReskinTests
                 Assert.Equal(Color.FromArgb(0x12, 0x34, 0x56), pickers[0].Shown);
                 OrgoSkin.Refresh(f);                                                              // a theme change while open
                 Assert.Equal(Color.FromArgb(0x12, 0x34, 0x56), pickers[0].Shown);
+                // The tab pages take the frame's panel colour, so the theme's text is readable on them (in dark themes the
+                // pages stayed WinForms' light grey under light text: seen in the Wave 1 VM screenshots).
+                foreach (TabPage page in f.Tabs.TabPages) Assert.Equal(theme.Panel, page.BackColor);
+                // Every swatch shows its whole value in the kit's (larger) font.
+                foreach (var p in pickers)
+                    Assert.True(TextRenderer.MeasureText(p.SwatchControl.Text, p.SwatchControl.Font).Width + 8 <= p.SwatchControl.Width,
+                        $"'{p.SwatchControl.Text}' is cut in a {p.SwatchControl.Width} px swatch");
             }
             finally { OrgoSkin.Source = () => (new UiPreferences(), OrgoTheme.Light); }          // as SkinSource leaves it for other tests
         });

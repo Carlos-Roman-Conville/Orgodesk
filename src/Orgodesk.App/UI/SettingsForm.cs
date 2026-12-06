@@ -103,6 +103,8 @@ public sealed class SettingsForm : Form
         Tabs.TabPages.Add(BuildAppearanceTab());
         Tabs.TabPages.Add(BuildBehaviorTab());
         Tabs.TabPages.Add(BuildRulesTab());
+        // The kit does not paint tab pages: without this they keep WinForms' light grey under the theme's light text in dark themes.
+        foreach (TabPage page in Tabs.TabPages) page.UseVisualStyleBackColor = false;
 
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(8) };
         var cancel = new AccessibleButton { Text = "&Close", AutoSize = true };
@@ -129,6 +131,8 @@ public sealed class SettingsForm : Form
         OrgoSkin.MarkStatus(Status);
 
         var tabsFrame = Framed(Tabs, "Settings", DockStyle.Fill);
+        var frame = Tabs.Parent!;   // the OrgoFrame: the skin paints it, and the pages follow it (a theme change too)
+        frame.BackColorChanged += (_, _) => { foreach (TabPage page in Tabs.TabPages) page.BackColor = frame.BackColor; };
         var bitFrame = Framed(Bit, "Bit", DockStyle.Right, width: 320);
         Controls.Add(tabsFrame);
         Controls.Add(bitFrame);

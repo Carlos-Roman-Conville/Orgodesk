@@ -6,7 +6,8 @@ namespace Orgodesk.App.UI;
 /// <summary>A color swatch button plus an alpha spinner, editing one "#AARRGGBB" value.</summary>
 public sealed class ColorPicker : FlowLayoutPanel
 {
-    private readonly Swatch _swatch = new() { Width = 84, Height = 24, Text = "", FlatStyle = FlatStyle.Flat };
+    // Sized to its text: the kit's body font is larger than the old 9 pt, and "#3399FF" was cut at 100%.
+    private readonly Swatch _swatch = new() { AutoSize = true, MinimumSize = new Size(84, 24), Text = "#000000", FlatStyle = FlatStyle.Flat };
     private readonly NumericUpDown _alpha = new() { Minimum = 0, Maximum = 255, Width = 56 };
     private Color _rgb = Color.Gray;
 
@@ -70,6 +71,7 @@ public sealed class ColorPicker : FlowLayoutPanel
 
     /// <summary>The colour the swatch shows (tests).</summary>
     internal Color Shown => _swatch.BackColor;
+    internal Button SwatchControl => _swatch;
 
     /// <summary>
     /// A button that shows the Orgo colour it edits. The kit's skin paints every button in the theme's colours (Wave 1);
