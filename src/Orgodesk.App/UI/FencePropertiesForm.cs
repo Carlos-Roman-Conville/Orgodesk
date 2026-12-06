@@ -30,7 +30,7 @@ public sealed class FencePropertiesForm : Form
         TopMost = true;
         UiScale.Apply(this);   // scale the 96-dpi layout at 125-200% (FC-35)
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(580, 420);   // fits the portal row and all rows without a scrollbar at 100-150% (FC-53)
+        ClientSize = new Size(580, 460);   // fits the portal row and all rows without a scrollbar at 100-150% (FC-53), in the kit's 10.5 pt font too (Wave 1); 460 x 200% still fits a 1080p screen
 
         var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(12) };   // no AutoScroll: after UiScale it showed a scrollbar with room to spare (FC-53); 420 px x 200% still fits a 1080p screen
         t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));

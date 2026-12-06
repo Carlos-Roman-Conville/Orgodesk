@@ -11,6 +11,7 @@ namespace Orgodesk.Commands.Tests;
 /// the theme never changes an Orgo colour, never shows one as the theme's button colour, and the desktop's drawing code
 /// does not read the kit's theme at all.
 /// </summary>
+[Collection("OrgoSkin.Source")]   // they set the kit's one static theme source: never two at once
 public sealed class ReskinTests
 {
     public static TheoryData<string, bool> Looks()

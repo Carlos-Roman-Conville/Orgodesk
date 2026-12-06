@@ -242,8 +242,11 @@ public sealed class SettingsForm : Form
     {
         var page = new TabPage("Orgo look") { AutoScroll = true };   // the Orgos' own look; the window's theme is the kit's Appearance...
         var t = Grid();
-        var targetRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+        var targetRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0) };
         targetRow.Controls.AddRange(new Control[] { _colorTarget, _resetColors });
+        // No margin above or below inside the row: the box grows when the skin sets its larger font, after the row was measured,
+        // and its edge was cut by its own 3 px margin (the row's margin spaces it from the rows around).
+        _colorTarget.Margin = _resetColors.Margin = new Padding(0, 0, 6, 0);
         Row(t, "Colors apply to", targetRow);
         _colorTarget.SelectedIndexChanged += (_, _) => LoadColorsForTarget();
         _resetColors.Click += (_, _) => ResetTargetColors();
@@ -307,8 +310,9 @@ public sealed class SettingsForm : Form
         };
         _rules.DoubleClick += (_, _) => EditRule();
 
-        var side = new FlowLayoutPanel { Dock = DockStyle.Right, FlowDirection = FlowDirection.TopDown, Width = 120, Padding = new Padding(6) };
-        Button B(string text, EventHandler h) { var b = new Button { Text = text, Width = 100 }; b.Click += h; return b; }
+        // Sized to their text: "Apply rules now" did not fit 100 px in the kit's 10.5 pt font (Wave 1).
+        var side = new FlowLayoutPanel { Dock = DockStyle.Right, FlowDirection = FlowDirection.TopDown, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, MinimumSize = new Size(120, 0), Padding = new Padding(6) };
+        Button B(string text, EventHandler h) { var b = new Button { Text = text, AutoSize = true, MinimumSize = new Size(100, 0) }; b.Click += h; return b; }
         side.Controls.Add(B("&Add...", (_, _) => AddRule()));
         side.Controls.Add(B("&Edit...", (_, _) => EditRule()));
         side.Controls.Add(B("&Remove", (_, _) => RemoveRule()));

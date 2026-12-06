@@ -15,8 +15,6 @@ public sealed class LicenseForm : Form
     private readonly Button _activate = new() { Text = "&Activate", Width = 100 };
     private readonly Label _result = new() { AutoSize = false, Width = 440, Height = 40 };
 
-    // In a high-contrast theme fixed reds and greens can be unreadable; use the theme's own text color there.
-
     public LicenseStatus Status { get; private set; }
 
     public LicenseForm(LicenseStore store, LicenseRecord record, SalesConfig cfg)
