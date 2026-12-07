@@ -1,5 +1,12 @@
 # Orgodesk: handoff
 
+## Start here (Wave 2, stopped 2026-12-07)
+
+**Rex's hold (2026-12-07): no tests, builds, installers, VM rounds or VirusTotal until he lifts it.** The whole Wave 2 state, the blocking kit question (kit-1.11.2 merged locally into crc-appshell master, not pushed, pending a possible GDI leak: build no installer on it until answered) and the order of what is left are in the suite's `release/WAVE2-HANDOFF.md` (orgo-suite branch `wave2-handoff`). Nothing here is merged, tagged or released; signing is pending Rex's decision.
+
+Branch `release-v1`: version 1.2.0, CHANGELOG, notices, a level on every ISSUES row (07f9fb5, d2933f0); FC-75's tab-page and swatch workarounds dropped for kit-1.11.2 (a2f13ec); **Orgodesk is free** (Rex's decision 4): trial, licence window and licence checks removed, old `license.json`/HKCU values left harmless, AI connection gate kept (FC-76, f024fd2). Left: rerun the suites, the RC, the VM round (its update step meets the sold 1.0.1's real licence data), Axe on the Settings window.
+
+
 Where the work stands, for the next agent. Issues are in [ISSUES.md](ISSUES.md), decisions in [DESIGN.md](DESIGN.md)
 section 7, release state in [TESTING.md](TESTING.md).
 
