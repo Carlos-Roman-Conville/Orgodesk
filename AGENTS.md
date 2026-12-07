@@ -1,20 +1,20 @@
 # AGENTS.md: Orgodesk
 
-Orgodesk is a Windows 11 desktop icon organizer (C#, .NET 10, WinForms), sold as a paid app with a 14-day trial by
-CRC Solutions. This repo is public. See README.md for how it works, TESTING.md for release status, ISSUES.md for
-open issues, SALES.md for the store setup.
+Orgodesk is a Windows 11 desktop icon organizer (C#, .NET 10, WinForms), free (every feature, no trial, no key, from
+1.2.0) by CRC Solutions; only the AI connection is paid, through the OrgoAI suite bundle. This repo is public. See README.md for how it works, TESTING.md for release status, ISSUES.md for
+open issues, SALES.md for publishing.
 
 ## Build and test
 
 - Test: `dotnet test tests/Orgodesk.Core.Tests -c Release` (needs the .NET 10 SDK; 86 tests at last count).
-- Build the exe: `publish.bat` (into `dist\`). `release.bat` is the sale build: it refuses while `Sales.cs` has an
-  empty `ProductId`.
+- Build the exe: `publish.bat` (into `dist\`). `release.bat` is the release build; a Release build stops at
+  CS0020 in `Sales.cs` until the suite bundle's product id is set in crc-appshell.
 - Packages are pinned by `packages.lock.json` (see `Directory.Build.props`). Check with `dotnet restore --locked-mode`;
   after changing a package reference, run a plain `dotnet restore` and commit the lock files.
 
 ## Layout
 
-- `src/Orgodesk.Core`: no Windows APIs, fully unit-tested. Fences (the Orgo model), Licensing, Persistence
+- `src/Orgodesk.Core`: no Windows APIs, fully unit-tested. Fences (the Orgo model), Persistence
   (layout.json, settings.json, backups), Rules, Updates.
 - `src/Orgodesk.Windows`: the shell side. Desktop (the overlay window, Explorer's desktop view) and Shell
   (IShellFolder, context menus, change notifications). Not covered by unit tests; verify in a VM.
@@ -29,7 +29,7 @@ open issues, SALES.md for the store setup.
 - Rules trace to a source; never invent one. The legal files in `legal/` are the owner's decisions.
 - Never delete the owner's files; never push to git; commit only your own paths. Ask before downloading anything new.
 - Change only the files your task names, plus their notes and records.
-- Never commit the test-only Gumroad product id or the mock license server, and never put a Gumroad access token,
+- Never commit a test-only Gumroad product id or a mock license server, and never put a Gumroad access token,
   password or personal email in the app or repo.
 
 ## Working notes

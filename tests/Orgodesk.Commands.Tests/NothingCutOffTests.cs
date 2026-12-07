@@ -4,7 +4,6 @@ using Crc.AppShell.WinForms;
 using Orgodesk.App;
 using Orgodesk.App.UI;
 using Orgodesk.Core.Fences;
-using Orgodesk.Core.Licensing;
 using Orgodesk.Core.Persistence;
 using Orgodesk.Core.Rules;
 using static Orgodesk.Commands.Tests.Windows;
@@ -22,7 +21,7 @@ public sealed class NothingCutOffTests
     public static TheoryData<string, string, bool> Cases()
     {
         var data = new TheoryData<string, string, bool>();
-        foreach (var form in new[] { "settings", "properties", "rule", "snapshots", "licence" })
+        foreach (var form in new[] { "settings", "properties", "rule", "snapshots" })
             foreach (var t in Themes.BuiltIn) { data.Add(form, t.Id, false); data.Add(form, t.Id, true); }
         return data;
     }
@@ -52,8 +51,7 @@ public sealed class NothingCutOffTests
                 {
                     "properties" => new FencePropertiesForm(model.Layout.ActivePage.Fences[0], model.Settings),
                     "rule" => new RuleEditForm(new Rule(), model.Layout),
-                    "snapshots" => new SnapshotsForm(d.Store, model, surface),
-                    _ => Licence(d),
+                    _ => new SnapshotsForm(d.Store, model, surface),
                 };
                 dialog.StartPosition = FormStartPosition.Manual;
                 dialog.Location = new Point(-20000, -20000);
@@ -66,12 +64,6 @@ public sealed class NothingCutOffTests
             finally { OrgoSkin.Source = () => (new UiPreferences(), OrgoTheme.Light); }
         });
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
-    }
-
-    private static Orgodesk.App.UI.LicenseForm Licence(Desk d)
-    {
-        var store = new LicenseStore(Path.Combine(d.Root, "licence"));
-        return new Orgodesk.App.UI.LicenseForm(store, store.LoadOrStart(DateTime.UtcNow), Sales.Config);   // a trial: the longest status sentence
     }
 
     /// <summary>Visible controls that are cut off, in words.</summary>

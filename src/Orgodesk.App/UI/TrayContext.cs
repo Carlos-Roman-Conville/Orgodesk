@@ -1,8 +1,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-using Microsoft.Win32;
-using Orgodesk.Core.Licensing;
 using Orgodesk.Core.Persistence;
 using Orgodesk.Core.Updates;
 using Orgodesk.Windows.Desktop;
@@ -13,8 +11,6 @@ namespace Orgodesk.App.UI;
 public sealed class TrayContext : ApplicationContext
 {
     private readonly LayoutStore _store;
-    private readonly LicenseStore _licenseStore;
-    private readonly LicenseRecord _license;
     private readonly DesktopModel _model;
     private readonly DesktopSurface _surface;
     private readonly NotifyIcon _tray;
@@ -29,19 +25,17 @@ public sealed class TrayContext : ApplicationContext
     private bool _exiting;
     private UpdateInfo? _update;
     private bool _updateBalloonUp;
-    /// <summary>Daily: licence check (always) and update check (when UpdateUrl is set).</summary>
+    /// <summary>Daily update check (when UpdateUrl is set).</summary>
     private System.Windows.Forms.Timer? _dailyTimer;
-    private bool _licenseCheckBusy;
 
     private static string HiddenFlagPath => Path.Combine(LayoutStore.DefaultRoot, "icons-hidden.flag");
     public static void ClearHiddenFlag() { try { File.Delete(HiddenFlagPath); } catch { } }
 
-    public TrayContext(LayoutStore store, LicenseStore licenseStore, LicenseRecord license)
+    /// <param name="lockName">The lock command mode takes too; tests pass their own.</param>
+    public TrayContext(LayoutStore store, string lockName = Program.CommandsName)
     {
         _store = store;
-        _licenseStore = licenseStore;
-        _license = license;
-        var shared = new Orgodesk.Commands.SharedLayout(store, Program.CommandsName);   // FC-55: the lock command mode takes too
+        var shared = new Orgodesk.Commands.SharedLayout(store, lockName);   // FC-55: the lock command mode takes too
         _model = new DesktopModel(shared.Load(), store.LoadSettings());
         _surface = new DesktopSurface(_model, shared);
         _surface.ExitRequested += (_, _) => Exit();
@@ -98,20 +92,14 @@ public sealed class TrayContext : ApplicationContext
             try { _surface.BeginInvoke(new Action(Exit)); } catch { }
         }, null, -1, executeOnlyOnce: true);
         ListenForCommands();
-        var lic = LicenseRules.Evaluate(_license, Sales.Config, DateTime.UtcNow);
-        if (lic.State == LicenseState.Trial && lic.TrialDaysLeft <= 3)
-            _tray.ShowBalloonTip(8000, "Orgodesk", $"{lic.Message}. Right-click the tray icon and choose License to buy a key.", ToolTipIcon.Info);
-        _ = CheckLicenseWhileRunningAsync();
-        // M2: a PC that only ever sleeps never restarts Orgodesk, so the licence is checked again daily and on resume.
-        _dailyTimer = new System.Windows.Forms.Timer { Interval = 24 * 60 * 60 * 1000 };
-        _dailyTimer.Tick += (_, _) =>
+        if (Sales.UpdateUrl.Length > 0)
         {
-            _ = CheckLicenseWhileRunningAsync();
-            if (Sales.UpdateUrl.Length > 0) _ = CheckForUpdateAsync(byHand: false);
-        };
-        _dailyTimer.Start();
-        SystemEvents.PowerModeChanged += OnPowerModeChanged;
-        if (Sales.UpdateUrl.Length > 0) _ = CheckForUpdateAsync(byHand: false);
+            // A PC that only ever sleeps never restarts Orgodesk, so the version file is read again daily.
+            _dailyTimer = new System.Windows.Forms.Timer { Interval = 24 * 60 * 60 * 1000 };
+            _dailyTimer.Tick += (_, _) => _ = CheckForUpdateAsync(byHand: false);
+            _dailyTimer.Start();
+            _ = CheckForUpdateAsync(byHand: false);
+        }
         return true;
     }
 
@@ -121,12 +109,6 @@ public sealed class TrayContext : ApplicationContext
         menu.Opening += (_, _) =>
         {
             menu.Items.Clear();
-            var lic = LicenseRules.Evaluate(_license, Sales.Config, DateTime.UtcNow);
-            if (lic.State == LicenseState.Trial)
-            {
-                menu.Items.Add($"{lic.Message}: buy or enter a key...", null, (_, _) => ShowLicense());
-                menu.Items.Add(new ToolStripSeparator());
-            }
             if (_update != null)
             {
                 menu.Items.Add($"Orgodesk {VersionText(_update.Version)} is out: open the download page", null, (_, _) => OpenUpdatePage());
@@ -170,7 +152,6 @@ public sealed class TrayContext : ApplicationContext
             menu.Items.Add(hide);
             menu.Items.Add("Refresh icons", null, (_, _) => { _model.Icons.Clear(); _surface.RefreshDesktop(); });
             menu.Items.Add(new ToolStripSeparator());
-            if (lic.State != LicenseState.DevBuild) menu.Items.Add("License...", null, (_, _) => ShowLicense());
             menu.Items.Add("AI connection...", null, (_, _) => ShowAiConnection());
             var ver = typeof(TrayContext).Assembly.GetName().Version;
             menu.Items.Add(new ToolStripMenuItem($"Orgodesk {ver?.Major}.{ver?.Minor}.{ver?.Build}") { Enabled = false });   // so a support message can name the build
@@ -212,81 +193,6 @@ public sealed class TrayContext : ApplicationContext
         _settingsForm.Show();
     }
 
-    private void ShowLicense()
-    {
-        if (_licenseCheckBusy) return;   // the running check already has a licence window open
-        _licenseCheckBusy = true;
-        try
-        {
-            using var dlg = new LicenseForm(_licenseStore, _license, Sales.Config);
-            dlg.ShowDialog(DialogOwner.Get());
-        }
-        finally { _licenseCheckBusy = false; }
-    }
-
-    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
-    {
-        if (e.Mode != PowerModes.Resume) return;
-        // Wi-Fi is rarely up the moment the PC wakes; check two minutes later.
-        try
-        {
-            _surface.BeginInvoke(new Action(() =>
-            {
-                var once = new System.Windows.Forms.Timer { Interval = 120_000 };
-                once.Tick += (_, _) => { once.Dispose(); _ = CheckLicenseWhileRunningAsync(); };
-                once.Start();
-            }));
-        }
-        catch { }
-    }
-
-    /// <summary>
-    /// Rechecks the key when due, then evaluates the licence. When it can no longer run (trial over, refund, grace
-    /// over), shows the licence window as startup does and exits if no key fixes it. A failed network check changes
-    /// nothing (GumroadVerifier.Apply), so a paying buyer inside the offline grace is never interrupted.
-    /// </summary>
-    private async Task CheckLicenseWhileRunningAsync()
-    {
-        if (_licenseCheckBusy || _exiting) return;
-        _licenseCheckBusy = true;
-        try
-        {
-            await RecheckLicenseAsync().ConfigureAwait(true);
-            if (_exiting) return;
-            var status = LicenseRules.Evaluate(_license, Sales.Config, DateTime.UtcNow);
-            if (status.CanRun) return;
-            Log.Info($"License state while running: {status.State} ({status.Message})");
-            if (!_license.Revoked && !string.IsNullOrWhiteSpace(_license.Key) && _license.LastVerifiedUtc != null)
-            {
-                // Only the network is missing: never close a paying buyer's copy mid-session. The next start decides.
-                _tray.ShowBalloonTip(8000, "Orgodesk", "Orgodesk could not check your license for over 30 days. Connect to the internet; it will check again by itself.", ToolTipIcon.Warning);
-                return;
-            }
-            using (var form = new LicenseForm(_licenseStore, _license, Sales.Config))
-            {
-                form.ShowDialog(DialogOwner.Get());
-                if (form.Status.CanRun) return;
-            }
-            Exit();
-        }
-        catch (Exception ex) { Log.Error("License check failed", ex); }
-        finally { _licenseCheckBusy = false; }
-    }
-
-    /// <summary>Confirms a stored key with Gumroad about once a week. Offline is fine: the grace period covers it.</summary>
-    private async Task RecheckLicenseAsync()
-    {
-        if (!LicenseRules.RecheckDue(_license, Sales.Config, DateTime.UtcNow) || _license.Key is not string key) return;
-        try
-        {
-            var res = await new GumroadVerifier(Sales.Config).VerifyAsync(key, activate: false).ConfigureAwait(true);
-            GumroadVerifier.Apply(_license, key, res, DateTime.UtcNow);
-            _licenseStore.Save(_license);
-            Log.Info($"License recheck: {res.Outcome}");
-        }
-        catch (Exception ex) { Log.Error("License recheck failed", ex); }
-    }
-
     private static string VersionText(Version v) => $"{v.Major}.{v.Minor}.{Math.Max(v.Build, 0)}";
 
     /// <summary>
@@ -299,7 +205,7 @@ public sealed class TrayContext : ApplicationContext
         try
         {
             var current = typeof(TrayContext).Assembly.GetName().Version ?? new Version(0, 0, 0);
-            var found = await new UpdateChecker(Sales.UpdateUrl, buyUrl: Sales.BuyUrl).CheckAsync(current).ConfigureAwait(true);
+            var found = await new UpdateChecker(Sales.UpdateUrl, buyUrl: Sales.StoreUrl).CheckAsync(current).ConfigureAwait(true);
             if (_exiting) return;
             _update = found;
             if (found == null)
@@ -338,7 +244,6 @@ public sealed class TrayContext : ApplicationContext
         _tray.Visible = false;
         _mouseHook?.Dispose();
         _mouseHook = null;
-        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         _dailyTimer?.Dispose();
         _dailyTimer = null;
         _exitWait?.Unregister(null);

@@ -9,13 +9,19 @@ All notable changes to Orgodesk are listed here. The format follows [Keep a Chan
 Everything since 1.1.0, which was a release-candidate number that was never sold. The date is set on release.
 
 ### Added
-- The Orgo suite look: Settings, Orgo properties, the rule editor, snapshots, the licence window and the name prompt now match the other Orgo programs (FC-73).
+- The Orgo suite look: Settings, Orgo properties, the rule editor, snapshots and the name prompt now match the other Orgo programs (FC-73).
 - An Appearance window with three themes, Arcade, Clean and Brutalist, each in light and dark (FC-73). Your Orgos on the desktop keep their own colours; the old Appearance tab in Settings is now called "Orgo look".
 - Bit, the AI companion, in the Settings window. It needs the OrgoAI suite bundle; any change it suggests is shown in plain words first, a snapshot is taken, and you can undo it (FC-73).
 - Orgodesk has its own app icon in the taskbar, title bars, tray and shortcuts, instead of the generic Windows one (FC-70).
 
 ### Changed
+- **Orgodesk is free**, every feature, with no trial and no key. Only the AI connection (an AI assistant working Orgodesk through OrgoAI) is paid, with the OrgoAI suite bundle; tray > AI connection... is unchanged (FC-76).
+- A licence file or registry values left by an earlier paid version are ignored and left where they are; Orgodesk starts normally with them (FC-76).
+- The EULA, privacy policy and refund policy say Orgodesk is free (drafts for review) (FC-76).
 - The installer now also installs the licence of the Pixelify Sans font used in the headings (SIL Open Font License), and the third-party notices list it and the .NET 10.0.15 runtime.
+
+### Removed
+- The 14-day trial, the licence window at start, the "License..." and "buy or enter a key" tray items, the trial balloon, and the daily and after-sleep licence checks that could close Orgodesk (FC-76).
 
 ### Fixed
 - Orgos on a monitor that is unplugged for a moment (a cable pulled out and back in) go back to that monitor when it returns, instead of staying piled on the main screen at the wrong size; loose desktop icons do the same (FC-67).

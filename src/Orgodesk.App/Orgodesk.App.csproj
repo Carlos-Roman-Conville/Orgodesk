@@ -32,8 +32,7 @@
     <ProjectReference Include="..\Orgodesk.Core\Orgodesk.Core.csproj" />
     <ProjectReference Include="..\Orgodesk.Windows\Orgodesk.Windows.csproj" />
     <ProjectReference Include="..\Orgodesk.Commands\Orgodesk.Commands.csproj" />
-    <!-- The AI-connection gate (crc-appshell kit-1.10, D-11) and its key window. Orgodesk's own app licence stays in
-         Orgodesk.Core.Licensing for now (ISSUES.md FC-56). -->
+    <!-- The AI-connection gate (crc-appshell kit-1.10, D-11) and its key window. Orgodesk itself has no licence. -->
     <ProjectReference Include="..\..\..\..\libs\crc-appshell\src\Crc.AppShell.WinForms\Crc.AppShell.WinForms.csproj" />
     <!-- Bit's agent: OrgoAI's kit adapter and its BCL-only pipe client (OrgoAI D-12): no model code, no network. As Orgodupe. -->
     <ProjectReference Include="..\..\..\..\orgoai\src\OrgoAI.Companion\OrgoAI.Companion.csproj" />

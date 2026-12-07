@@ -2,28 +2,30 @@
 
 *Draft, not yet reviewed by a lawyer. Effective date: 13 November 2026.*
 
-This policy covers the Orgodesk desktop program and its sale. The seller and data controller is
+This policy covers the Orgodesk desktop program. [[Rex]] The seller and data controller is
 CRC Solutions, New Jersey, USA. Contact: support@crc-solutions.org.
 
 ## The short version
 
 Orgodesk does not track you. It has no analytics, no advertising, no crash upload and no account. It uses the
-internet for two things only: it sends your license key to check that the key is valid, and once a day it reads a
-small file from our website to see whether a new version is out. You can turn the version check off in Settings.
+internet for two things only: when an AI assistant uses Orgodesk's command mode, it sends the OrgoAI suite bundle's
+license key to check that the key is valid, and once a day it reads a small file from our website to see whether a new
+version is out. You can turn the version check off in Settings. Orgodesk itself is free and needs no key. [[Rex]]
 
 ## What stays on your PC
 
 Orgodesk stores these on your computer only, and never sends them anywhere:
 
-- Your layout (Orgos, presets, pages), settings, license record and an error log, in `%APPDATA%\orgodesk`.
-- A scrambled fingerprint (a SHA-256 hash) of your license key, in the Windows registry under
-  `HKCU\Software\Orgodesk`, so that reinstalling on the same PC does not use up another activation.
+- Your layout (Orgos, presets, pages), settings and an error log, in `%APPDATA%\orgodesk`. A license record and a
+  key fingerprint left there and in `HKCU\Software\Orgodesk` by a version before 1.2.0 are no longer read. [[Rex]]
+- The suite bundle's license record for the AI connection, in `%LOCALAPPDATA%\Orgo\premium` and the Windows
+  registry, shared by the Orgo programs. [[Rex]]
 
 ## What is sent, to whom, and why
 
 | Data | Sent to | When | Why (legal basis under GDPR) |
 |---|---|---|---|
-| Your license key and Orgodesk's product id | Gumroad, Inc. (USA), the store that issued the key | When you activate a key, and about once a week after | To provide the licensed software you bought (performance of a contract) and to prevent misuse of keys (legitimate interest) |
+| The OrgoAI suite bundle's license key and product id | Gumroad, Inc. (USA), the store that issued the key | Only for the AI connection: when you activate the key, and about once a week after while an AI assistant uses command mode | To provide the AI connection you bought (performance of a contract) and to prevent misuse of keys (legitimate interest) [[Rex]] |
 
 | A plain request for our version file. It carries no license key, no identifier and nothing about you or your PC | [UPDATE HOST], where we publish the file | At start and once a day, while "Tell me when a new version is out" is ticked in Settings; and when you choose "Check for a new version now" | To tell you about fixes and new versions (legitimate interest). Orgodesk only shows a notice with a link; it never downloads or installs anything by itself |
 
@@ -32,10 +34,10 @@ or disputed. As with any internet request, Gumroad's servers also see the networ
 The same is true of the server that holds the version file. Orgodesk sends no file names, no desktop contents, no
 usage statistics and no device identifiers.
 
-A key whose purchase was refunded, charged back or disputed stops working automatically. No other automated decisions
-are made about you.
+A suite bundle key whose purchase was refunded, charged back or disputed stops working for the AI connection
+automatically. No other automated decisions are made about you. [[Rex]]
 
-## Your purchase
+## Your purchase (the suite bundle, or Orgodesk before 1.2.0) [[Rex]]
 
 Purchases are handled by Gumroad as the seller of record: Gumroad collects your payment details and email address
 under [Gumroad's privacy policy](https://gumroad.com/privacy). We never see your card details. From Gumroad we
@@ -76,7 +78,8 @@ message, then deleted. Data on your PC stays until you delete it.
 - **In the EEA or UK** you also have the right to complain to your data protection authority.
 - **California residents:** we do not sell or share personal information as those terms are defined in California law.
 
-Giving a license key is required to use Orgodesk after the trial; nothing else is required.
+Nothing is required to use Orgodesk. A suite bundle license key is required only for the AI connection after its
+trial. [[Rex]]
 
 ## Do Not Track
 

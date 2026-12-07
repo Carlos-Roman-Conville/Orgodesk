@@ -3,7 +3,7 @@
 ; Build with build-installer.bat (publishes the app, makes release\legal-txt, runs ISCC).
 ; Installs for the current user only (no admin prompt), into the same folder the app's own --install uses.
 ; Uninstall keeps %APPDATA%\orgodesk (layouts, presets, snapshots, settings) unless the person says yes to deleting
-; it, and never touches HKCU\Software\Orgodesk (trial start and activation hash: a reinstall must not restart the trial).
+; it, and never touches HKCU\Software\Orgodesk (trial start and activation hash left by versions before 1.2.0; unread).
 
 #define AppName "Orgodesk"
 #ifndef AppVersion

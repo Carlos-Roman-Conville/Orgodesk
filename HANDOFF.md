@@ -3,6 +3,27 @@
 Where the work stands, for the next agent. Issues are in [ISSUES.md](ISSUES.md), decisions in [DESIGN.md](DESIGN.md)
 section 7, release state in [TESTING.md](TESTING.md).
 
+## 2026-12-06: Orgodesk is free (Wave 2 step 1b, branch `release-v1`, ISSUES FC-76)
+
+Rex, 2026-12-07 (suite `release/ROLLOUT-PLAN.md` decision 4): every feature free, no trial, no key; only the AI
+connection is paid (suite bundle).
+
+- **Removed:** the app licence (`Orgodesk.Core.Licensing`, `LicenseForm`, `ActivationMarker`, `RegistryTrialMarker`),
+  the gate in `Program.Main`, the tray's trial balloon, "buy or enter a key" and "License..." items, the daily and
+  after-resume licence checks (and the exit they could cause), `Sales.ProductId`/`Config`/`ProFreeForNow`/`Premium` and
+  the Pro Release guard, `release.bat`'s product-id check. `BuyUrl` is now `StoreUrl` (update links' trusted host only).
+- **Kept exactly:** `Sales.Commands` (`CommandSales`), `CommandLicense` in command mode, `needs_license`, the suite trial,
+  `ReleaseNeedsTheBundleId` (a Release build still stops at CS0020 in `Sales.cs`, nowhere else), tray "AI connection...".
+- **Old data:** `license.json` and `HKCU\Software\Orgodesk` (`TrialStart`, `Activated`) are never read, written or
+  deleted. `FreeAppTests` proves the file part on a test folder; the HKCU part only by a source guard (no code names
+  those values). Still owed: the real exe started with both present, on a VM (Wave 2 RC).
+- **Docs:** SALES.md rewritten (publishing steps, free store copy); README, README-buyers.txt, SCOPE, DESIGN reworded;
+  EULA, PRIVACY, REFUNDS changed with `[[Rex]]` beside each change; ISSUES FC-49, FC-52, FC-56 reworded or closed.
+- **Tests:** `dotnet test Orgodesk.sln`: Core 232, Commands 117, all pass (licence tests deleted with their code).
+- **Kit code that still has Pro parts (not edited, libs are read-only):** crc-appshell `src/Crc.AppShell/Pro/ProLicense.cs`
+  and `src/Crc.AppShell/Licensing/License.cs` (`SalesConfig` with `ProFreeForNow`), `src/Crc.AppShell.WinForms/LicenseForm.cs`. Orgodesk no longer uses them except through
+  `CommandLicense`.
+
 ## 2026-12-06: Wave 1 makeover (branch `wave1-makeover`, not merged: Rex's yes)
 
 The suite's look and Bit, per `orgo-suite/release/ROLLOUT-PLAN.md` "Wave 1". ISSUES FC-73 (the makeover), FC-74, FC-75.

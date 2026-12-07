@@ -4,15 +4,8 @@ cd /d "%~dp0"
 rem Needs the .NET 10 SDK. Uses a copy in ..\..\..\dotnet10\sdk if there is one, else the dotnet on PATH.
 set "DOTNET=dotnet"
 if exist "%~dp0..\..\..\dotnet10\sdk\dotnet.exe" set "DOTNET=%~dp0..\..\..\dotnet10\sdk\dotnet.exe"
-rem Builds the version you sell. Refuses while Sales.cs has no Gumroad product id,
-rem because that build would have no trial and no license check.
-findstr /r /c:"ProductId = \"\";" src\Orgodesk.App\Sales.cs >nul
-if not errorlevel 1 (
-    echo Sales.cs still has an empty ProductId. Paste the Gumroad product id into
-    echo src\Orgodesk.App\Sales.cs first ^(see SALES.md, step 2^).
-    pause
-    goto :eof
-)
+rem Builds the release exe. Orgodesk is free; the Release build itself stops (CS0020 in Sales.cs) until the
+rem suite bundle's product id is set in crc-appshell, so the AI connection is never shipped free.
 echo Running tests...
 "%DOTNET%" test tests\Orgodesk.Core.Tests -nologo -v q
 if errorlevel 1 (
@@ -24,7 +17,7 @@ echo Building the release exe into release\ ...
 "%DOTNET%" publish src\Orgodesk.App\Orgodesk.App.csproj -c Release -r win-x64 --self-contained true ^
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o release -nologo -v q
 if errorlevel 1 (
-    echo Publish failed.
+    echo Publish failed. If the error is CS0020 in Sales.cs, the suite bundle's product id is not set yet ^(crc-appshell^).
     pause
     goto :eof
 )

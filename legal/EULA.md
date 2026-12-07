@@ -3,32 +3,33 @@
 *Draft, not yet reviewed by a lawyer. Effective date: 13 November 2026. Seller: CRC Solutions, New Jersey, USA ("we", "us").*
 
 Please read this agreement before installing or using Orgodesk ("the Software"). By installing or using the Software
-you agree to it. If you do not agree, do not install or use the Software; if you already paid, see the Refund Policy.
+you agree to it. If you do not agree, do not install or use the Software. [[Rex]] (refund clause removed: Orgodesk is free from 1.2.0)
 
 ## 1. License
 
 We grant you a personal, non-exclusive, non-transferable license to install and use the Software:
 
-- **Trial.** Without a license key you may use the full Software for 14 days from its first run, to evaluate it.
-- **Paid license.** With a license key you bought, you may use the Software for as long as you comply with this
-  agreement, on up to five (5) Windows PCs that you own or control. The license is a one-time purchase, not a
-  subscription.
+- **Free.** You may use the full Software, at no charge, for as long as you comply with this agreement, on Windows
+  PCs that you own or control. No license key is needed. [[Rex]]
+- **AI connection.** Letting an AI assistant control the Software (its command mode, used through OrgoAI) needs the
+  OrgoAI suite bundle's license key after a trial period; that key is bought separately, under the bundle's own
+  terms. [[Rex]]
 
 The Software is licensed, not sold. We keep all rights that this agreement does not expressly give you.
 
 ## 2. What you may not do
 
-You may not: share, publish, sell, rent or sublicense your license key or the Software; use one key on more PCs than
-section 1 allows; remove or alter copyright or license notices; work around the trial or the license check; or use
-the Software in a way that breaks the law. Nothing here limits rights you have under law that cannot be waived by
+You may not: sell, rent or sublicense the Software; share or publish a suite bundle license key; remove or alter
+copyright or license notices; work around the AI connection's license check; or use the Software in a way that breaks
+the law. [[Rex]] Nothing here limits rights you have under law that cannot be waived by
 contract.
 
 ## 3. License key checks
 
-To confirm your license, the Software contacts the license service of our store provider, Gumroad, when you activate
-a key and about once a week afterwards. It can run without an internet connection for up to 30 days between checks.
-If a purchase is refunded, charged back or disputed, its key stops working. What is sent is described in the Privacy
-Policy.
+The Software itself checks no license. Only when an AI assistant uses its command mode, the Software confirms the
+suite bundle's license key with the license service of our store provider, Gumroad. If that purchase is refunded,
+charged back or disputed, the key stops working for the AI connection; the rest of the Software keeps working. What
+is sent is described in the Privacy Policy. [[Rex]]
 
 ## 4. Your files and your desktop
 
@@ -50,7 +51,8 @@ endorsed by or connected to Stardock Corporation or Microsoft.
 
 ## 7. Refunds
 
-Refunds are described in the Refund Policy on the product page.
+The Software is free, so there is nothing to refund. Refunds for the OrgoAI suite bundle are described on its own
+page. [[Rex]]
 
 ## 8. No warranty
 

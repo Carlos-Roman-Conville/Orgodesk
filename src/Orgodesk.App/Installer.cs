@@ -66,8 +66,8 @@ public static class Installer
             bool deleteData = !quiet && MessageBox.Show(
                 $"Also delete your Orgos, presets and settings?\n\nYes: delete {LayoutStore.DefaultRoot}\nNo: keep them, so reinstalling Orgodesk brings everything back.",
                 "Uninstall Orgodesk", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
-            // HKCU\Software\Orgodesk (trial start, activation hash) is kept on purpose, even with "delete data": a
-            // reinstall must neither start a new trial nor use up another activation.
+            // HKCU\Software\Orgodesk (trial start and activation hash from versions before 1.2.0) is never touched:
+            // nothing reads it any more, and it is the person's.
             if (deleteData)
             {
                 try { Directory.Delete(LayoutStore.DefaultRoot, recursive: true); } catch (Exception ex) { Log.Error("Could not delete data folder", ex); }

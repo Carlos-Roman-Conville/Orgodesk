@@ -1,9 +1,6 @@
-using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using Microsoft.Win32;
 using Orgodesk.App.UI;
-using Orgodesk.Core.Licensing;
 using Orgodesk.Core.Persistence;
 using Orgodesk.Windows.Desktop;
 
@@ -179,10 +176,10 @@ internal static class Program
         ApplicationConfiguration.Initialize();   // before any dialog, including the install offer below
         Crc.AppShell.WinForms.AppIcon.UseForEveryWindow();   // every window shows the app's icon (UI.md 2.4.1)
 
-        // A buyer who double-clicks the downloaded exe gets offered a proper install (Start Menu, start with Windows,
+        // Someone who double-clicks the downloaded exe gets offered a proper install (Start Menu, start with Windows,
         // Settings > Apps entry) instead of running from Downloads. Asked before the single-instance lock, because the
         // installer starts the installed copy. Development builds never ask.
-        if (!Sales.Config.IsDevBuild && !File.Exists(Installer.InstalledExe)
+        if (!Sales.DevBuild && !File.Exists(Installer.InstalledExe)
             && !string.Equals(Path.GetFullPath(Environment.ProcessPath ?? Application.ExecutablePath), Path.GetFullPath(Installer.InstalledExe), StringComparison.OrdinalIgnoreCase))
         {
             var answer = MessageBox.Show(
@@ -214,53 +211,10 @@ internal static class Program
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { Log.Error("Could not register for orgo commands", ex); }
         var store = new LayoutStore(LayoutStore.DefaultRoot);
 
-        // Trial and license gate. Runs before the real desktop icons are hidden, so leaving here is always safe.
-        var licenseStore = new LicenseStore(LayoutStore.DefaultRoot, Sales.Config.IsDevBuild ? null : new RegistryTrialMarker());
-        var license = licenseStore.LoadOrStart(DateTime.UtcNow);
-        var status = LicenseRules.Evaluate(license, Sales.Config, DateTime.UtcNow);
-        Log.Info($"License state: {status.State} ({status.Message})");
-        if (!status.CanRun)
-        {
-            // If an earlier Orgodesk was killed or crashed, Explorer's own icons are still hidden. Orgodesk isn't going
-            // to draw the desktop now, so give the normal icons back before showing the license window (FC-42).
-            try { DesktopWindows.SetDesktopIconsVisible(true); TrayContext.ClearHiddenFlag(); } catch { }
-            using var form = new LicenseForm(licenseStore, license, Sales.Config);
-            form.ShowDialog();
-            if (!form.Status.CanRun) return 3;
-        }
-
-        using var context = new TrayContext(store, licenseStore, license);
+        using var context = new TrayContext(store);
         if (!context.Start()) return 2;
         Application.Run(context);
         Log.Info("Exited");
         return 0;
-    }
-}
-
-/// <summary>
-/// Keeps the trial start in HKCU\Software\Orgodesk next to the activation hash (M3), so deleting license.json does not
-/// start a new trial. Uninstall keeps this key, even when it deletes the data folder.
-/// </summary>
-internal sealed class RegistryTrialMarker : ITrialMarker
-{
-    private const string KeyPath = @"Software\Orgodesk";
-    private const string ValueName = "TrialStart";
-
-    public DateTime? Read()
-    {
-        using var k = Registry.CurrentUser.OpenSubKey(KeyPath);
-        return k?.GetValue(ValueName) is string s
-            && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t)
-            ? t.ToUniversalTime() : null;
-    }
-
-    public void Write(DateTime firstRunUtc)
-    {
-        try
-        {
-            using var k = Registry.CurrentUser.CreateSubKey(KeyPath);
-            k?.SetValue(ValueName, DateTime.SpecifyKind(firstRunUtc, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture));
-        }
-        catch (Exception ex) { Log.Error("Could not remember the trial start", ex); }
     }
 }

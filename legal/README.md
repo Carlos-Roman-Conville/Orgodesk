@@ -8,7 +8,7 @@ app actually does (checked in the code). Whether a lawyer reviews them before re
 |---|---|
 | [EULA.md](EULA.md) | In the zip as `EULA.txt` (release.bat copies it) and linked on the Gumroad page. |
 | [PRIVACY.md](PRIVACY.md) | On the Gumroad page (or a page it links to). |
-| [REFUNDS.md](REFUNDS.md) | On the Gumroad page. Matches Gumroad's "30-day money-back guarantee" account setting. |
+| [REFUNDS.md](REFUNDS.md) | On the Gumroad page. From 1.2.0 it says Orgodesk is free and points at the suite bundle's own policy. |
 
 ## Blanks for Rex (search for the square brackets)
 
@@ -37,9 +37,11 @@ app actually does (checked in the code). Whether a lawyer reviews them before re
 
 ## Facts the drafts rely on (re-check if the code changes)
 
-- Layout, settings, license record and logs are stored only in `%APPDATA%\orgodesk`.
-- A hash of the license key is kept in `HKCU\Software\Orgodesk` (local only, survives uninstall on purpose).
-- The only network traffic is the license check: key and product id to `api.gumroad.com` at activation and about
-  weekly. No analytics, no crash upload, no ads.
-- 5 PCs per key (`SalesConfig.MaxActivations`); 14-day trial; 30 days offline before a recheck is needed.
-- The uninstaller offers to delete the data folder; it does not remove the registry hash.
+- **From 1.2.0 Orgodesk is free** (Rex, 2026-12-07): no trial, no key, no licence check of its own. The 2026-12-07
+  changes to EULA, PRIVACY and REFUNDS are marked `[[Rex]]` for his review.
+- Layout, settings and logs are stored only in `%APPDATA%\orgodesk`. A `license.json` there and the `TrialStart` and
+  `Activated` values in `HKCU\Software\Orgodesk`, left by versions before 1.2.0, are never read or deleted.
+- The only licence is the AI connection's (crc-appshell `CommandLicense`, suite bundle): its key and the bundle's
+  product id go to `api.gumroad.com` only when command mode is used. Its record is in `%LOCALAPPDATA%\Orgo\premium`.
+- Network traffic otherwise: the version file, when `UpdateUrl` is set. No analytics, no crash upload, no ads.
+- The uninstaller offers to delete the data folder; it never touches `HKCU\Software\Orgodesk`.

@@ -16,8 +16,8 @@ one real use from start to finish (for example: "you drop a file in Downloads â†
 ## 4. Shared parts and suite place
 - **Shared parts it uses:** orgo-commands (command mode, `src/Orgodesk.Commands`, FC-55) and crc-appshell kit-1.10
   (the AI-connection gate `CommandSales`/`CommandLicense` and its key window, bundle-only, D-11). Orgodesk changes no
-  files, so it does not use orgo-filecore (the library is handed an empty in-memory disk it never runs a plan on). Its
-  own app licence (14-day trial, Gumroad key) is still the copy in `Orgodesk.Core.Licensing` (FC-56). Not used yet:
+  files, so it does not use orgo-filecore (the library is handed an empty in-memory disk it never runs a plan on). Orgodesk
+  itself has no licence from 1.2.0 (free; FC-76). Not used yet:
   Orgo.Windowing, orgo-recognize.
 - **Features it owns** (SYSTEM.md section 3): desktop icon groups, layouts, presets, snapshots and desktop mouse
   input. It calls on no other tool.
