@@ -15,6 +15,17 @@ Follows the standard guide in `E:\AI Programs\HQ\testing\` (BASELINE, SPECIALIZE
 
 Severity levels and exit criteria exactly as in `HQ\testing\PRODUCTION.md` sections 1 and 2: zero open Critical, zero open Major (or a Rex-approved workaround in the release notes), every Minor and Low listed in Known issues, every fix verified.
 
+Written out in full (added 2026-12-06, before the Wave 2 release-candidate round):
+
+| Level | Meaning |
+|---|---|
+| Critical | Data loss, a security hole, a crash on start, cannot install or uninstall, takes payment without delivering, harms the PC. |
+| Major | A main feature does not work and there is no reasonable way around it. |
+| Minor | Wrong, but there is a workaround, or it is a side feature. |
+| Low | Cosmetic. |
+
+Exit criteria: 0 open Critical and 0 open Major. Every open Minor and Low is listed in Known issues (ISSUES.md). Every fix is verified.
+
 ---
 
 ## Round 1 — 2026-11-11 (VM, commit b4fe73b and the Nov 7 build before it)
@@ -189,3 +200,7 @@ Update 2026-11-23 (FC-57): `dotnet test tests/Orgodesk.Commands.Tests`: 66 passe
 Update 2026-11-23 (FC-62, installer): VM round on Orgo-Test-4 with a Debug installer: 41 of 41 scripted checks pass (install over a legacy self-install, upgrade over the running app, uninstall keeping layouts, reinstall, uninstall deleting data; trial key kept every time), run twice. Not run: Release installer, Defender/SmartScreen, Windows 10.
 
 Update 2026-11-24 (FC-66, cold first start): exe now compressed (47 MB). 5 cold first starts of `status` on freshly restored VMs: 4 of 5 within 5 s (5.6, 3.0, 2.7, 2.5, 3.5 s); the 5-of-5 target is not met. `dotnet test tests/Orgodesk.Commands.Tests`: 68 passed.
+
+## Release v1 (Wave 2)
+
+Signing: unsigned for this RC; pending Rex's dated decision (scorecard row 7, ROLLOUT-PLAN decision 3).

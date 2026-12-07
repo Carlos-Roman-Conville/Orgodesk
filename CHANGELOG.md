@@ -4,15 +4,29 @@ All notable changes to Orgodesk are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.2.0] - unreleased
+
+Everything since 1.1.0, which was a release-candidate number that was never sold. The date is set on release.
+
+### Added
+- The Orgo suite look: Settings, Orgo properties, the rule editor, snapshots, the licence window and the name prompt now match the other Orgo programs (FC-73).
+- An Appearance window with three themes, Arcade, Clean and Brutalist, each in light and dark (FC-73). Your Orgos on the desktop keep their own colours; the old Appearance tab in Settings is now called "Orgo look".
+- Bit, the AI companion, in the Settings window. It needs the OrgoAI suite bundle; any change it suggests is shown in plain words first, a snapshot is taken, and you can undo it (FC-73).
+- Orgodesk has its own app icon in the taskbar, title bars, tray and shortcuts, instead of the generic Windows one (FC-70).
+
+### Changed
+- The installer now also installs the licence of the Pixelify Sans font used in the headings (SIL Open Font License), and the third-party notices list it and the .NET 10.0.15 runtime.
+
 ### Fixed
 - Orgos on a monitor that is unplugged for a moment (a cable pulled out and back in) go back to that monitor when it returns, instead of staying piled on the main screen at the wrong size; loose desktop icons do the same (FC-67).
 - At 125% to 200% display scaling, icons without a 256-pixel image are no longer drawn tiny in the corner of their cell (FC-68).
-- Orgos also go back when every monitor was unplugged at once and the display scale changed while they were gone; before, the scale change pushed them onto the main screen and they forgot where they came from (FC-71).
+- Orgos also go back when every monitor was unplugged at once and the display scale changed while they were gone (FC-71).
 - Switching a preset through OrgoAI keeps groups on a second monitor instead of moving them onto the main screen (FC-69).
+- First start of a freshly installed copy answers sooner: the program file is compressed, so Windows scans less before it starts (FC-66; 4 of 5 test starts within 5 seconds).
 
 ## [1.1.0] - unreleased
 
-What OrgoAI v1 adds to Orgodesk. Version bump proposed by release prep (scorecard 2a); the date is set on release.
+What OrgoAI v1 adds to Orgodesk. This was a release-candidate number, installed for testing and never sold; 1.2.0 above replaces it.
 
 ### Added
 - Command mode for OrgoAI and scripts: `Orgodesk.exe --orgo-command` lists groups, presets, snapshots and rules and previews layout, rename_group, remove_group and move_icon changes, always as a preview first, with data-safety checks for the existing layout (FC-55, FC-57).

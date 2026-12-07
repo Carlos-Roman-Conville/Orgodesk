@@ -7,7 +7,7 @@
 
 #define AppName "Orgodesk"
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #ifndef Suffix
   #define Suffix ""
@@ -53,6 +53,8 @@ Source: "..\release\legal-txt\EULA.txt"; DestDir: "{app}\legal"; Flags: ignoreve
 Source: "..\release\legal-txt\PRIVACY.txt"; DestDir: "{app}\legal"; Flags: ignoreversion
 Source: "..\release\legal-txt\REFUNDS.txt"; DestDir: "{app}\legal"; Flags: ignoreversion
 Source: "..\release\legal-txt\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}\legal"; Flags: ignoreversion
+; The kit embeds the Pixelify Sans font; its licence (SIL OFL 1.1) ships with it. crc-appshell copies it into the publish folder.
+Source: "..\release\publish\PixelifySans-OFL.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
