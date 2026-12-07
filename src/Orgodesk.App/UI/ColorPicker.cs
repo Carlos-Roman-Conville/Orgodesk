@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using Crc.AppShell.WinForms;
 
 namespace Orgodesk.App.UI;
 
@@ -7,7 +8,7 @@ namespace Orgodesk.App.UI;
 public sealed class ColorPicker : FlowLayoutPanel
 {
     // Sized to its text: the kit's body font is larger than the old 9 pt, and "#3399FF" was cut at 100%.
-    private readonly Swatch _swatch = new() { AutoSize = true, MinimumSize = new Size(84, 24), Text = "#000000", FlatStyle = FlatStyle.Flat };
+    private readonly Button _swatch = new() { AutoSize = true, MinimumSize = new Size(84, 24), Text = "#000000", FlatStyle = FlatStyle.Flat };
     private readonly NumericUpDown _alpha = new() { Minimum = 0, Maximum = 255, Width = 56 };
     private Color _rgb = Color.Gray;
 
@@ -30,6 +31,7 @@ public sealed class ColorPicker : FlowLayoutPanel
         _alpha.ValueChanged += (_, _) => { Refresh(); ValueChanged?.Invoke(this, EventArgs.Empty); };
         _swatch.AccessibleName = "Color (press Enter to change)";
         _alpha.AccessibleName = "Transparency, 0 to 255";
+        OrgoSkin.Exclude(_swatch);   // its colour is the Orgo colour it edits, never the theme's (kit-1.11.2)
         Controls.Add(_swatch);
         Controls.Add(new Label { Text = "alpha", AutoSize = true, Padding = new Padding(6, 5, 2, 0) });
         Controls.Add(_alpha);
@@ -65,7 +67,7 @@ public sealed class ColorPicker : FlowLayoutPanel
         // Windows draws a disabled button's text in GrayText whatever ForeColor says; on a dark swatch that was
         // unreadable (FC-53), so a disabled swatch uses the dialog background instead (GrayText on it is 4.5:1).
         _swatch.Text = $"#{_rgb.R:X2}{_rgb.G:X2}{_rgb.B:X2}";   // the value in words, so the swatch is not colour alone
-        _swatch.Show(Enabled ? _rgb : SystemColors.Control, Lum(_rgb) > 0.179 ? Color.Black : Color.White);   // 0.179 = where black and white give equal WCAG contrast
+        ShowColour(Enabled ? _rgb : SystemColors.Control, Lum(_rgb) > 0.179 ? Color.Black : Color.White);   // 0.179 = where black and white give equal WCAG contrast
         base.Refresh();
     }
 
@@ -73,21 +75,11 @@ public sealed class ColorPicker : FlowLayoutPanel
     internal Color Shown => _swatch.BackColor;
     internal Button SwatchControl => _swatch;
 
-    /// <summary>
-    /// A button that shows the Orgo colour it edits. The kit's skin paints every button in the theme's colours (Wave 1);
-    /// this one ignores that, so an Orgo colour is always shown as itself in every theme, light or dark.
-    /// </summary>
-    private sealed class Swatch : Button
+    private void ShowColour(Color back, Color fore)
     {
-        public override Color BackColor { get => base.BackColor; set { } }
-        public override Color ForeColor { get => base.ForeColor; set { } }
-
-        public void Show(Color back, Color fore)
-        {
-            base.BackColor = back;
-            base.ForeColor = fore;
-            FlatAppearance.MouseOverBackColor = back;
-            FlatAppearance.MouseDownBackColor = back;
-        }
+        _swatch.BackColor = back;
+        _swatch.ForeColor = fore;
+        _swatch.FlatAppearance.MouseOverBackColor = back;
+        _swatch.FlatAppearance.MouseDownBackColor = back;
     }
 }

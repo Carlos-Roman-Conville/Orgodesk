@@ -131,8 +131,6 @@ public sealed class SettingsForm : Form
         OrgoSkin.MarkStatus(Status);
 
         var tabsFrame = Framed(Tabs, "Settings", DockStyle.Fill);
-        var frame = Tabs.Parent!;   // the OrgoFrame: the skin paints it, and the pages follow it (a theme change too)
-        frame.BackColorChanged += (_, _) => { foreach (TabPage page in Tabs.TabPages) page.BackColor = frame.BackColor; };
         var bitFrame = Framed(Bit, "Bit", DockStyle.Right, width: 320);
         Controls.Add(tabsFrame);
         Controls.Add(bitFrame);
